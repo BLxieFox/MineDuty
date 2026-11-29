@@ -60,6 +60,18 @@ public final class MineDutyCommands {
                                                         .executes(ctx -> addProduct(ctx,
                                                                 LongArgumentType.getLong(ctx, "stock"),
                                                                 StringArgumentType.getString(ctx, "tag"))))))))
+                .then(Commands.literal("update")
+                        .then(Commands.argument("store", StringArgumentType.word())
+                                .then(Commands.argument("price", LongArgumentType.longArg(0L))
+                                        .then(Commands.argument("stock",
+                                                        StringArgumentType.word())
+                                                .executes(ctx -> updateProduct(ctx,
+                                                        WarehouseTags.DEFAULT_TAG))
+                                                .then(Commands.argument("tag",
+                                                                StringArgumentType.greedyString())
+                                                        .executes(ctx -> updateProduct(ctx,
+                                                                StringArgumentType.getString(
+                                                                        ctx, "tag"))))))))
                 .then(Commands.literal("bind")
                         .then(Commands.argument("store", StringArgumentType.word())
                                 .executes(MineDutyCommands::bindStore)))
@@ -171,6 +183,84 @@ public final class MineDutyCommands {
         context.getSource().sendSuccess(() -> Component.literal("仓库标签：" + normalizedTag)
                 .withStyle(ChatFormatting.AQUA), false);
         return 1;
+    }
+
+    private static int updateProduct(CommandContext<CommandSourceStack> context, String tag) {
+        ServerPlayer player = context.getSource().getPlayer();
+        if (player == null) {
+            context.getSource().sendFailure(Component.translatable("command.mineduty.player_only"));
+            return 0;
+        }
+        ItemStack held = player.getMainHandItem();
+        if (held.isEmpty()) {
+            context.getSource().sendFailure(Component.translatable("command.mineduty.hold_item"));
+            return 0;
+        }
+        String storeId = StringArgumentType.getString(context, "store");
+        Optional<StoreDefinition> optionalStore =
+                ServerRuntime.get(player.server).data().store(storeId);
+        if (optionalStore.isEmpty()) {
+            context.getSource().sendFailure(Component.translatable(
+                    "command.mineduty.no_store", storeId));
+            return 0;
+        }
+        long price = LongArgumentType.getLong(context, "price");
+        long stock;
+        try {
+            stock = parseStock(StringArgumentType.getString(context, "stock"));
+        } catch (IllegalArgumentException exception) {
+            context.getSource().sendFailure(Component.literal(
+                    "库存必须是 -1（无限）或 0 以上的整数"));
+            return 0;
+        }
+        String normalizedTag = WarehouseTags.normalize(tag);
+        StoreDefinition store = optionalStore.get();
+        Optional<ShopProduct> existing = store.products().stream()
+                .filter(product -> ItemStack.isSameItemSameTags(product.stack(), held))
+                .findFirst();
+        boolean created = existing.isEmpty();
+        ShopProduct product = existing.orElseGet(() ->
+                ShopProduct.create(held, price, stock, normalizedTag));
+        product.setPrice(price);
+        product.setStock(stock);
+        product.setTag(normalizedTag);
+        product.setEnabled(true);
+        if (created) {
+            store.addProduct(product);
+        }
+        ServerRuntime runtime = ServerRuntime.get(player.server);
+        runtime.data().touch();
+        runtime.data().log(player.getGameProfile().getName(), held.getHoverName().getString(),
+                price, created ? "product_add" : "product_update",
+                "store=" + storeId + " price=" + price + " stock="
+                        + (stock < 0L ? "unlimited" : stock) + " tag=" + normalizedTag);
+        runtime.stores().refreshStore(storeId);
+        context.getSource().sendSuccess(() -> Component.translatable(
+                        created ? "command.mineduty.product_added"
+                                : "command.mineduty.product_updated",
+                        held.getHoverName(), store.name(), price)
+                .withStyle(ChatFormatting.GREEN), false);
+        context.getSource().sendSuccess(() -> Component.literal(
+                        "库存：" + (stock < 0L ? "无限" : stock)
+                                + "  标签：" + normalizedTag)
+                .withStyle(ChatFormatting.AQUA), false);
+        return 1;
+    }
+
+    private static long parseStock(String value) {
+        if ("-1".equals(value) || "unlimited".equalsIgnoreCase(value)
+                || "inf".equalsIgnoreCase(value)) {
+            return ShopProduct.UNLIMITED_STOCK;
+        }
+        try {
+            long parsed = Long.parseLong(value);
+            if (parsed < 0L) {
+                throw new IllegalArgumentException("negative stock");
+            }
+            return parsed;
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("invalid stock", exception);
+        }
     }
 
     private static int bindStore(CommandContext<CommandSourceStack> context) {

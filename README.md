@@ -30,6 +30,7 @@ MineDuty 是一个 Minecraft 1.20.1 / Forge 经济与箱子商店模组。客户
 /md_store
 /md_store create <商店ID> <显示名称>
 /md_store add <商店ID> <价格> [库存]
+/md_store update <商店ID> <价格> <库存> <标签>
 /md_store bind <商店ID>
 /md_store unbind <商店ID>
 /md_store unbindall <商店ID>

@@ -35,11 +35,12 @@
   "command.mineduty.hold_item": "Hold the item you want to add in your main hand",
   "command.mineduty.no_store": "Store not found: %s",
   "command.mineduty.product_added": "Added %s to \"%s\" for %s Coin",
+  "command.mineduty.product_updated": "Updated %s in \"%s\" to %s Coin",
   "command.mineduty.look_at_chest": "Look at a chest within 12 blocks",
   "command.mineduty.bound": "Bound \"%s\" to chest at %s %s %s",
   "command.mineduty.unbound": "Unbound the chest from \"%s\"",
   "command.mineduty.no_chests": "There are no bound shop chests",
   "command.mineduty.chest_header": "Bound shop chests: %s",
   "command.mineduty.deposited": "Moved %s items into warehouse tag \"%s\"",
-  "command.mineduty.help": "/md_loadout opens weapon loadouts; /md_store opens the panel; create makes a store; add lists the held item; bind/unbind add or remove the targeted shop chest; unbindall clears shop chests; wcreate makes a warehouse chest; wbind/wunbind manage warehouse chests; deposit <player> [tag] force-deposits inventory; chests lists all bindings."
+  "command.mineduty.help": "/md_loadout opens weapon loadouts; /md_store opens the panel; create makes a store; add lists the held item; update <store> <price> <stock> <tag> adds or updates the held item; bind/unbind manages shop chests; wcreate/wbind/wunbind manage warehouses; deposit <player> [tag] force-deposits inventory; chests lists all bindings."
 }

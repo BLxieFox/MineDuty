@@ -99,6 +99,7 @@
 - `/md_store`：打开本地管理面板。
 - `/md_store create <ID> <名称>`：创建商店。
 - `/md_store add <商店> <价格> [库存]`：上架主手物品。
+- `/md_store update <商店> <价格> <库存> <标签>`：按主手物品新增或更新商品；库存 `-1` 表示无限。
 - `/md_store bind <商店>`：追加准星所指箱子。
 - `/md_store unbind <商店>`：解绑准星所指箱子。
 - `/md_store unbindall <商店>`：解绑商店全部箱子。
